@@ -1,0 +1,49 @@
+import 'package:firebase_auth/firebase_auth.dart';
+
+import '../errors/custom_exception.dart';
+
+class FirebaseAuthService{
+  FirebaseAuth firebaseAuth = FirebaseAuth.instance;
+
+  Future<User> createAccountWithEmail({required String email, required String password}) async{
+    try {
+      final userCredential = await firebaseAuth.createUserWithEmailAndPassword(
+          email: email,
+          password: password
+      );
+      return userCredential.user!;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'weak-password') {
+        throw CustomExceptions(message: 'The password provided is too weak.');
+      } else if (e.code == 'email-already-in-use') {
+        throw CustomExceptions(message: 'This account already exists for that email.');
+      }else if (e.code == 'network-request-failed') {
+        throw CustomExceptions(message: 'Please check your internet connection.');
+      }else{
+        throw CustomExceptions(message: 'Something went wrong, please try again.');
+      }
+    } catch (e){
+      throw CustomExceptions(message: 'Something went wrong, please try again.');
+    }
+  }
+  Future<User> signInWithEmailPassword({required String email, required String password}) async{
+    try {
+      final userCredential = await firebaseAuth.signInWithEmailAndPassword(
+          email: email,
+          password: password
+      );
+      return userCredential.user!;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found' || e.code == 'wrong-password') {
+        throw CustomExceptions(message: 'Invalid email or password.');
+      }else if (e.code == 'invalid-credential') {
+        throw CustomExceptions(message: 'Incorrect email or password. Please try again.');
+      }else if (e.code == 'network-request-failed') {
+        throw CustomExceptions(message: 'Please check your internet connection.');
+      }else{
+        throw CustomExceptions(message: 'Something went wrong, please try again.');
+      }
+    }
+  }
+}
+
